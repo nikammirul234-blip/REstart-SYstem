@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReStart System</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #edf3ef;
+  color: #173b32;
+}
+
+header {
+  background: #173b32;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+header h1 {
+  margin: 0;
+}
+
+main {
+  max-width: 650px;
+  margin: 25px auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #0001;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #173b32;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button.option {
+  background: #edf3ef;
+  color: #173b32;
+  border: 2px solid #b9cfc3;
+  text-align: left;
+}
+
+button.option.selected {
+  background: #d0e7d9;
+  border-color: #173b32;
+}
+
+button:disabled {
+  opacity: 0.4;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.small {
+  color: #687b70;
+  font-size: 14px;
+}
+
+.result {
+  background: #edf3ef;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ReStart System</h1>
+  <p>Your Second Chance Starts Here</p>
+</header>
+
+<main>
+  <div class="card" id="welcome">
+    <h2>Welcome!</h2>
+    <p>Discover a career that matches your skills and interests.</p>
+    <button onclick="showPage('info')">START NOW</button>
+  </div>
+
+  <div class="card hidden" id="info">
+    <h2>User Information</h2>
+    <p>Please enter your information.</p>
+
+    <input id="name" placeholder="Full Name">
+    <input id="phone" placeholder="Phone Number"
+           type="tel">
+
+    <button onclick="beginQuiz()">CONTINUE</button>
+    <button onclick="showPage('welcome')">BACK</button>
+  </div>
+
+  <div class="card hidden" id="quiz">
+    <p class="small" id="progress"></p>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+
+    <button id="next" onclick="nextQuestion()">NEXT</button>
+    <button onclick="previousQuestion()">BACK</button>
+  </div>
+
+  <div class="card hidden" id="result">
+    <h2>Career Recommendation</h2>
+    <p id="greeting"></p>
+
+    <div class="result">
+      <h2 id="job"></h2>
+      <p id="reason"></p>
+      <p><b>Recommended career:</b></p>
+      <p id="careers"></p>
+    </div>
+
+    <button onclick="restart()">START AGAIN</button>
+  </div>
+</main>
+
+<script>
+const questions = [
+  {
+    question: "What type of work do you prefer?",
+    options: [
+      ["Working with machines", "technical"],
+      ["Working with people", "service"],
+      ["Working with computers", "computer"]
+    ]
+  },
+  {
+    question: "What is your strongest skill?",
+    options: [
+      ["Repairing and fixing things", "technical"],
+      ["Communication", "service"],
+      ["Using computers", "computer"]
+    ]
+  },
+  {
+    question: "Where would you prefer to work?",
+    options: [
+      ["Workshop or factory", "technical"],
+      ["Office or customer service", "service"],
+      ["Computer-based workplace", "computer"]
+    ]
+  },
+  {
+    question: "Which activity do you enjoy most?",
+    options: [
+      ["Building or repairing items", "technical"],
+      ["Helping and assisting others", "service"],
+      ["Using technology to solve problems", "computer"]
+    ]
+  },
+  {
+    question: "Which job would you like to try?",
+    options: [
+      ["Technician", "technical"],
+      ["Customer service assistant", "service"],
+      ["Data entry assistant", "computer"]
+    ]
+  }
+];
+
+let current = 0;
+let answers = [];
+
+function showPage(id) {
+  document.querySelectorAll("main > .card")
+    .forEach(card => card.classList.add("hidden"));
+
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function beginQuiz() {
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+
+  if (!name || !phone) {
+    alert("Please enter your name and phone number.");
+    return;
+  }
+
+  current = 0;
+  answers = [];
+  showPage("quiz");
+  displayQuestion();
+}
+
+function displayQuestion() {
+  const q = questions[current];
+
+  document.getElementById("progress").textContent =
+    "QUESTION " + (current + 1) + " OF " + questions.length;
+
+  document.getElementById("question").textContent = q.question;
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent = option[0];
+
+    if (answers[current] === option[1]) {
+      button.classList.add("selected");
+    }
+
+    button.onclick = () => {
+      answers[current] = option[1];
+      displayQuestion();
+    };
+
+    options.appendChild(button);
+  });
+
+  document.getElementById("next").textContent =
+    current === questions.length - 1 ? "SUBMIT" : "NEXT";
+
+  document.getElementById("next").disabled =
+    !answers[current];
+}
+
+function nextQuestion() {
+  if (!answers[current]) {
+    alert("Please select an answer.");
+    return;
+  }
+
+  if (current < questions.length - 1) {
+    current++;
+    displayQuestion();
+  } else {
+    calculateResult();
+  }
+}
+
+function previousQuestion() {
+  if (current > 0) {
+    current--;
+    displayQuestion();
+  } else {
+    showPage("info");
+  }
+}
+
+function calculateResult() {
+  const scores = {
+    technical: 0,
+    service: 0,
+    computer: 0
+  };
+
+  answers.forEach(answer => scores[answer]++);
+
+  const highest = Math.max(...Object.values(scores));
+
+  const winners = Object.keys(scores)
+    .filter(key => scores[key] === highest);
+
+  const jobs = {
+    technical: {
+      name: "Technical Career",
+      reason: "Your answers show an interest in practical and technical work.",
+      careers: "Technician, Production Operator, Maintenance Assistant"
+    },
+    service: {
+      name: "Customer Service Career",
+      reason: "Your answers show an interest in communication and helping others.",
+      careers: "Customer Service Assistant, Retail Assistant, Receptionist"
+    },
+    computer: {
+      name: "Computer-Based Career",
+      reason: "Your answers show an interest in computers and technology.",
+      careers: "Data Entry Assistant, Computer Support Assistant, Office Assistant"
+    }
+  };
+
+  document.getElementById("greeting").textContent =
+    "Thank you, " + document.getElementById("name").value + "!";
+
+  document.getElementById("job").textContent =
+    winners.map(w => jobs[w].name).join(" / ");
+
+  document.getElementById("reason").textContent =
+    winners.map(w => jobs[w].reason).join(" ");
+
+  document.getElementById("careers").textContent =
+    winners.map(w => jobs[w].careers).join(" | ");
+
+  showPage("result");
+}
+
+function restart() {
+  document.getElementById("name").value = "";
+  document.getElementById("phone").value = "";
+  answers = [];
+  current = 0;
+  showPage("welcome");
+}
+</script>
+
+</body>
+</html>
